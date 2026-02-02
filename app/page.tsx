@@ -36,34 +36,42 @@ export default function Home() {
     useState<[string | null, string | null]>([null, null]);
 
   useEffect(() => {
-    setSavedResults(getResults());
+    // 初回ロード時に履歴を取得
+    const loadResults = async () => {
+      const results = await getResults();
+      setSavedResults(results);
+    };
+    loadResults();
   }, []);
 
-  const handleSimulationSubmit = (condition: SimulationCondition) => {
+  const handleSimulationSubmit = async (condition: SimulationCondition) => {
     setCurrentCondition(condition);
     const result = calculateRevenue(condition);
     setCurrentResult(result);
 
     // 保存
-    saveCondition(condition);
-    saveResult(result);
-    setSavedResults(getResults());
+    await saveCondition(condition);
+    await saveResult(result);
+    const results = await getResults();
+    setSavedResults(results);
 
     // 結果タブに切り替え
     setActiveTab('result');
   };
 
-  const handleResultRename = (resultId: string, newName: string) => {
-    renameResult(resultId, newName);
-    setSavedResults(getResults());
+  const handleResultRename = async (resultId: string, newName: string) => {
+    await renameResult(resultId, newName);
+    const results = await getResults();
+    setSavedResults(results);
     if (currentResult && currentResult.id === resultId) {
       setCurrentResult({ ...currentResult, conditionName: newName });
     }
   };
 
-  const handleResultDelete = (resultId: string) => {
-    deleteResult(resultId);
-    setSavedResults(getResults());
+  const handleResultDelete = async (resultId: string) => {
+    await deleteResult(resultId);
+    const results = await getResults();
+    setSavedResults(results);
     if (currentResult && currentResult.id === resultId) {
       setCurrentResult(null);
     }
